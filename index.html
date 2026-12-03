@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#20343b">
+    <title>Bob's Island</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">A five-minute island survival prototype</p>
+          <h1>BOB'S ISLAND</h1>
+        </div>
+        <div class="day-marker" id="day-marker">DAY 1</div>
+      </header>
+
+      <section class="game-layout" aria-label="Island game">
+        <div class="scene-frame">
+          <canvas id="island-scene" width="320" height="180" aria-label="Pixel-art view of Bob's island"></canvas>
+          <div class="storm-banner" id="storm-banner" aria-live="polite"></div>
+          <div class="ending-overlay" id="rescue-ending" hidden>
+            <strong>RESCUED!</strong>
+            <span>The coast guard is coming.</span>
+          </div>
+        </div>
+
+        <aside class="status-panel" aria-label="Survival status">
+          <h2>BOB'S PACK</h2>
+          <dl class="resources">
+            <div><dt>FOOD</dt><dd id="food-count">0</dd></div>
+            <div><dt>WATER</dt><dd id="water-count">0</dd></div>
+            <div><dt>WOOD</dt><dd id="wood-count">0</dd></div>
+            <div><dt>HEALTH</dt><dd id="health-count">3</dd></div>
+            <div><dt>STAMINA</dt><dd id="stamina-count">3 / 3</dd></div>
+          </dl>
+          <div class="stamina-bar" id="stamina-bar" role="img" aria-label="Stamina 3 of 3">
+            <i></i><i></i><i></i>
+          </div>
+          <div class="storm-status">
+            <span>STORM</span>
+            <strong id="storm-count">6 actions away</strong>
+          </div>
+          <div class="shelter-status" id="shelter-status">Shelter: none</div>
+          <div class="radio-status">
+            <div class="meter-row">
+              <span>RADIO BATTERY</span>
+              <span class="battery-icon" id="battery-icon" role="img" aria-label="Battery empty">
+                <i></i><i></i><i></i>
+              </span>
+            </div>
+            <strong id="battery-label">NO POWER</strong>
+            <div class="meter-row signal-row">
+              <span>SIGNAL</span>
+              <span class="signal-bars" id="signal-bars" role="img" aria-label="No signal">
+                <i></i><i></i><i></i>
+              </span>
+            </div>
+          </div>
+          <div class="inventory" aria-label="Radio rescue inventory">
+            <h3>RADIO KIT</h3>
+            <div class="inventory-item" id="inventory-radio">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v16H5zM8 2h10v2H8zM7 8h7v5H7zM16 8h2v2h-2zM16 12h2v2h-2zM8 16h10v2H8z"/></svg>
+              <span>RADIO: <b>NONE</b></span>
+            </div>
+            <div class="inventory-item" id="inventory-battery">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3h3v16H5V6h3zM8 9h8v2H8zM8 13h8v2H8zM8 17h8v2H8z"/></svg>
+              <span>BATTERY: <b>NONE</b></span>
+            </div>
+            <div class="inventory-item" id="inventory-antenna">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v16h-2zM7 19h10v2H7zM4 5l2-2 2 2-2 2zM16 5l2-2 2 2-2 2zM6 9h3v2H6zM15 9h3v2h-3z"/></svg>
+              <span>ANTENNA: <b>DOWN</b></span>
+            </div>
+          </div>
+          <div class="objective-tracker">
+            <h3>RADIO RESCUE</h3>
+            <ol>
+              <li id="objective-radio">Find radio</li>
+              <li id="objective-power">Power it</li>
+              <li id="objective-antenna">Raise antenna</li>
+              <li id="objective-mayday">Send Mayday</li>
+            </ol>
+          </div>
+        </aside>
+      </section>
+
+      <section class="controls">
+        <div class="location-picker">
+          <h2>EXPLORE THE ISLAND</h2>
+          <div class="location-buttons" role="group" aria-label="Choose a location">
+            <button type="button" data-place="beach" aria-pressed="true">BEACH</button>
+            <button type="button" data-place="palm" aria-pressed="false">PALM GROVE</button>
+            <button type="button" data-place="spring" aria-pressed="false">SPRING</button>
+            <button type="button" data-place="camp" aria-pressed="false">CAMP</button>
+          </div>
+        </div>
+        <div class="action-card">
+          <div>
+            <h2 id="place-title">BEACH</h2>
+            <p id="place-description">Waves have tossed driftwood onto the sand.</p>
+          </div>
+          <button type="button" class="action-button" id="action-button">GATHER DRIFTWOOD</button>
+        </div>
+        <div class="radio-console">
+          <div>
+            <h2>RADIO RESCUE</h2>
+            <p id="radio-message">The wreckage is on the beach. Press E to interact.</p>
+          </div>
+          <button type="button" class="action-button radio-action" id="radio-action-button">GO TO BEACH</button>
+          <progress id="search-progress" max="100" value="0" aria-label="Searching the wreckage" hidden></progress>
+          <div class="frequency-panel" id="frequency-panel" hidden>
+            <p id="tune-instructions">Press SPACE when the green signal window flashes (3 beats).</p>
+            <div class="frequency-track" id="frequency-track" aria-hidden="true">
+              <span class="frequency-target"></span>
+              <span class="frequency-flash" id="frequency-flash"></span>
+            </div>
+            <div class="tune-progress" id="tune-progress" aria-label="Tuning progress">
+              <i></i><i></i><i></i>
+            </div>
+            <button type="button" class="action-button confirm-button" id="confirm-mayday" hidden>CONFIRM MAYDAY (ENTER)</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="message-bar" aria-live="polite">
+        <span class="bob-tag">BOB</span>
+        <p id="game-message">I should gather what I can before the storm arrives.</p>
+      </footer>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
